@@ -168,3 +168,22 @@ exports.toggleActivo = async (req, res) => {
         return res.status(500).json({ message: "Error al actualizar estado.", error: err.message });
     }
 };
+
+//obtener perfil
+exports.me = async (req, res) => {
+    try {
+        const user = await User.findById(req.user?.id).lean();
+        if (!user) return res.status(404).json({ message: "Usuario no encontrado." });
+        res.json({
+            id: user._id,
+            email: user.email,
+            name: user.name,
+            activo: user.activo,
+            createdAt: user.createdAt,
+            updatedAt: user.updatedAt,
+        });
+    } catch (err) {
+        console.error("Error en /me:", err);
+        res.status(500).json({ message: "Error interno del servidor." });
+    }
+};

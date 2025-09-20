@@ -4,6 +4,7 @@ const ctrl = require("../controllers/user.controller");
 
 
 router.get("/", ctrl.getUsers);
+router.get("/me", ctrl.me);
 router.get("/:id", ctrl.getUserById);
 router.post("/", ctrl.createUser);
 router.put("/:id", ctrl.updateUser);
