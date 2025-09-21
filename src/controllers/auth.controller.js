@@ -1,4 +1,3 @@
-const bcrypt = require("bcryptjs");
 const { signToken } = require("../utils/jwt");
 const User = require("../models/User");
 
@@ -8,7 +7,7 @@ const isValidEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s).trim());
 // --- Login ---
 exports.login = async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const { email, password, remember = false } = req.body;
 
         // Validaciones básicas
         if (!email || !password) {
@@ -34,7 +33,9 @@ exports.login = async (req, res) => {
             id: user._id,
             email: user.email,
             name: user.name
-        });
+        },
+            remember ? null : "7d"
+        );
 
         res.json({
             message: "Login exitoso",

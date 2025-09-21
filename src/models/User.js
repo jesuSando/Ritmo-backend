@@ -1,4 +1,3 @@
-// src/models/User.js
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 
@@ -17,7 +16,7 @@ const UserSchema = new mongoose.Schema(
         password: {
             type: String,
             required: true,
-            select: false, // ocúltala por defecto para evitar filtrarla
+            select: false,
         },
         name: { type: String, required: true, trim: true },
         activo: { type: Boolean, default: true },
@@ -25,7 +24,6 @@ const UserSchema = new mongoose.Schema(
     { timestamps: true }
 );
 
-// ✅ HASHEO EN CREATE/SAVE
 UserSchema.pre("save", async function (next) {
     try {
         if (!this.isModified("password")) return next();
@@ -37,7 +35,6 @@ UserSchema.pre("save", async function (next) {
     } catch (err) { next(err); }
 });
 
-// ✅ HASHEO TAMBIÉN EN findOneAndUpdate
 UserSchema.pre("findOneAndUpdate", async function (next) {
     try {
         const update = this.getUpdate() || {};
@@ -55,7 +52,6 @@ UserSchema.pre("findOneAndUpdate", async function (next) {
     } catch (err) { next(err); }
 });
 
-// Comparación robusta (recarga el hash si no vino por select:false)
 UserSchema.methods.compare = async function (pwd) {
     if (!this.password) {
         const fresh = await this.constructor.findById(this._id).select("+password");
@@ -65,12 +61,10 @@ UserSchema.methods.compare = async function (pwd) {
     return bcrypt.compare(pwd, this.password);
 };
 
-// Atajo para login: trae +password
 UserSchema.statics.findByEmailWithPassword = function (email) {
     return this.findOne({ email: String(email).toLowerCase().trim() }).select("+password");
 };
 
-// Nunca exponer password/__v
 const strip = (_, ret) => { delete ret.password; delete ret.__v; return ret; };
 UserSchema.set("toJSON", { transform: strip });
 UserSchema.set("toObject", { transform: strip });
