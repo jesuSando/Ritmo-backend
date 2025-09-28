@@ -1,4 +1,3 @@
-const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 
 // --- Utilidades ---
@@ -11,37 +10,6 @@ const sanitize = (doc) => {
 
 const isValidEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s).trim());
 const isBcryptHash = (s = "") => typeof s === "string" && /^\$2[aby]\$/.test(s);
-
-// crear usuario
-exports.createUser = async (req, res) => {
-    try {
-        let { email, password, name, activo = true } = req.body || {};
-        
-        email = typeof email === "string" ? email.trim().toLowerCase() : email;
-        name = typeof name === "string" ? name.trim() : name;
-
-        if (!email || !password || !name) {
-            return res.status(400).json({ message: "Faltan campos requeridos." });
-        }
-        if (!isValidEmail(email)) return res.status(400).json({ message: "Email inválido." });
-        if (isBcryptHash(password)) return res.status(400).json({ message: "Contraseña hasheada." });
-        if (password.length < 8) return res.status(400).json({ message: "La contraseña debe tener al menos 8 caracteres." });
-
-        const user = new User({ email, password, name, activo });
-        await user.save();
-
-        return res.status(201).json(sanitize(user));
-    } catch (err) {
-        if (err?.code === 11000) {
-            const field = Object.keys(err.keyPattern || err.keyValue || {})[0] || "campo único";
-            return res.status(409).json({ message: `Ya existe un usuario con ese ${field}.` });
-        }
-        if (err?.name === "ValidationError") {
-            return res.status(422).json({ message: "Error de validación.", details: err.errors });
-        }
-        return res.status(500).json({ message: "Error al crear usuario.", error: err.message });
-    }
-};
 
 //listar usuarios
 exports.getUsers = async (req, res) => {

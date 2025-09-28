@@ -5,7 +5,6 @@ const router = express.Router();
 const auth = require("../middlewares/auth");
 
 //rutas
-const routeExample = require("./example.routes");
 const routeUser = require("./user.routes");
 const routeAuth = require("./auth.routes");
 const routeSync = require("./sync.routes");
@@ -14,8 +13,7 @@ const routeSync = require("./sync.routes");
 router.use('/auth', routeAuth);
 
 //rutas autenticadas
-router.use('/example', routeExample);
 router.use('/user', routeUser);
-router.use('/sync', auth, routeSync);
+router.use('/sync', auth('user', 'admin'), routeSync);
 
 module.exports = router;

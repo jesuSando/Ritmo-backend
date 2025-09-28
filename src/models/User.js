@@ -19,6 +19,7 @@ const UserSchema = new mongoose.Schema(
             select: false,
         },
         name: { type: String, required: true, trim: true },
+        role: { type: String, enum: ["admin", "user"], required: true },
         activo: { type: Boolean, default: true },
     },
     { timestamps: true }
